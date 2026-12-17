@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "name": "A narrow card still drifts",
+    "lab": 1,
+    "chapter": 2,
+    "play": "safe",
+    "trigger": "Set insets to 56 and 12, then swap them.",
+    "why": "Width uses the safe interval but position uses the window midpoint.",
+    "bad": "x = (W − width) / 2",
+    "good": "x = L + (safeWidth − width) / 2",
+    "verify": "The centers match for equal insets. Unequal insets preserve both edges."
+  },
+  {
+    "id": 2,
+    "name": "The last action disappears",
+    "lab": 6,
+    "chapter": 7,
+    "play": "adaptive",
+    "trigger": "Shorten the window, enlarge text and scroll to the end.",
+    "why": "A fixed, clipped container discards overflow.",
+    "bad": "clip(stack, height: H)",
+    "good": "scroll(shrink(art) + text + action)",
+    "verify": "Scroll to the final action in the shallow viewport and press it."
+  },
+  {
+    "id": 3,
+    "name": "The list loses its place",
+    "lab": 7,
+    "chapter": 9,
+    "play": "scroll",
+    "trigger": "Mark progress in Night 12, then make the rows taller.",
+    "why": "A stale offset may point at another record. Recreation may also reset it.",
+    "bad": "offset = oldPixels",
+    "good": "offset = newY(id) + progress × height(id)",
+    "verify": "Return to the original width. Compare the ID and fraction."
+  },
+  {
+    "id": 4,
+    "name": "The keyboard covers Done",
+    "lab": 9,
+    "chapter": 10,
+    "play": "keyboard",
+    "trigger": "Enter Cedar and raise the keyboard.",
+    "why": "A bottom-pinned action lies under the keyboard and the list cannot scroll.",
+    "bad": "buttonY = H − margin",
+    "good": "visibleEnd = min(safeEnd, keyboardTop)",
+    "verify": "Both actions and the query survive keyboard changes."
+  },
+  {
+    "id": 5,
+    "name": "The bar consumes space twice",
+    "lab": 5,
+    "chapter": 6,
+    "play": "custom",
+    "trigger": "Keep width fixed. Move and hide the custom strip.",
+    "why": "The parent allocates the bar. The child repeats the deduction.",
+    "bad": "page = available − 2 × bar",
+    "good": "page = available − bar",
+    "verify": "Hide the strip to restore full width. Show it to subtract it once."
+  },
+  {
+    "id": 6,
+    "name": "Background becomes a strip",
+    "lab": 6,
+    "chapter": 7,
+    "play": "background",
+    "trigger": "Widen the viewport while keeping the reading width capped.",
+    "why": "Background and copy inherit one reading-width constraint.",
+    "bad": "background.width = text.width",
+    "good": "background.fill(canvas) + fit(subject)",
+    "verify": "Check corner coverage, subject proportions and legibility."
+  },
+  {
+    "id": 7,
+    "name": "Larger type overlaps the next row",
+    "lab": 8,
+    "chapter": 8,
+    "play": "type",
+    "trigger": "Enable long text and increase the type scale.",
+    "why": "The fixed row height ignores wrapped lines.",
+    "bad": "height = 48",
+    "good": "height = measuredText + padding",
+    "verify": "Check the longest label. The next row moves down and the switch stays clear."
+  },
+  {
+    "id": 8,
+    "name": "A visible button misses taps",
+    "lab": 5,
+    "chapter": 6,
+    "play": "touch",
+    "trigger": "Move the button. Tap the center, edges and previous position.",
+    "why": "Painting moved but the transparent hit layer retained the old frame.",
+    "bad": "hitFrame = previousFrame",
+    "good": "hitFrame = currentControlBounds",
+    "verify": "Check center, edges and neighboring space. The old position must be inert."
+  },
+  {
+    "id": 9,
+    "name": "A resize clears the query and selection",
+    "lab": 10,
+    "chapter": 11,
+    "play": "state",
+    "trigger": "Enter a site, select a target and change pose.",
+    "why": "The draft belongs to a branch destroyed by reflow.",
+    "bad": "child = new State()",
+    "good": "child.bind(session.query, session.target)",
+    "verify": "Repeat the cycle. Compare query, target, focus and back path."
+  },
+  {
+    "id": 10,
+    "name": "The fold or camera covers an action",
+    "lab": 2,
+    "chapter": 3,
+    "play": "region",
+    "trigger": "Switch between lens, division and both obstacles.",
+    "why": "Checking the icon center ignores the full target.",
+    "bad": "place(defaultPoint)",
+    "good": "choose(rect ⊆ canvas && rect ∩ protected = ∅)",
+    "verify": "Inspect the entire target. Confirm an alternative route if none fits."
+  }
+]

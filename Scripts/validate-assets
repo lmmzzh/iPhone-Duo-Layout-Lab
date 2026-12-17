@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Local candidate and archive review. Only print categories, never matched content."""
+import argparse
+import base64
+import binascii
+import collections
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+import os
+import re
+import struct
+import subprocess
+import unicodedata
+import zipfile
+import xml.etree.ElementTree as ET
+from public_links import approved
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+parser = argparse.ArgumentParser()
+parser.add_argument("--terms", type=Path, help="External UTF-8 denylist, one entry per line")
+parser.add_argument("--ocr", action="store_true", help="Inspect PNG text using macOS Vision")
+parser.add_argument("--archive", type=Path)
+parser.add_argument("--export", action="append", type=Path, default=[])
+parser.add_argument("--history", action="store_true", help="Inspect reachable Git objects in this repository")
+args = parser.parse_args()
+totals = collections.Counter()
+failures = collections.Counter()
+
+def issue(category):
+    failures[category] += 1
+
+def normalize(s):
+    return unicodedata.normalize("NFKC", s).casefold().replace("\u200b", "")
+
+terms = []
+if args.terms:
+    if ROOT in args.terms.resolve().parents:
+        raise SystemExit("Keep private terms outside the repository.")
+    terms = [normalize(s.strip()) for s in args.terms.read_text(encoding="utf-8").splitlines() if s.strip()]
+
+def git(*argv):
+    return subprocess.check_output(["git", *argv])
+
+def candidates():
+    if (ROOT / ".git").exists():
+        if Path(os.fsdecode(git("rev-parse", "--show-toplevel").strip())).resolve() != ROOT:
+            raise SystemExit("Unexpected repository root")
+        names = git("ls-files", "-z", "--cached", "--others", "--exclude-standard").split(b"\0")
+        return [Path(os.fsdecode(n)) for n in names if n]
+    skip = {".git", ".build", ".swiftpm", ".review", ".code-review-graph", "xcuserdata", "__pycache__"}
+    return [p for p in Path(".").rglob("*") if (p.is_file() or p.is_symlink()) and not set(p.parts) & skip]
+
+patterns = {
+    "home path": r"(?i)(?:/(?:users|home|private/var|var/folders)/[a-z0-9_.-]+|[a-z]:\\users\\[^\\]+)",
+    "email": r"(?i)\b[\w.%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b",
+    "credentials": r"(?i)(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[a-z0-9]{24,}|github_pat_[a-z0-9_]{30,}|AKIA[A-Z0-9]{16}|AIza[A-Za-z0-9_-]{35}|sk-[a-z0-9_-]{26,})",
+    "secret assignment": r"""(?i)\b(?:access_token|api_key|password|client_secret|bearer)\s*[:=]\s*['"]?[a-z0-9+./_-]{12,}""",
+    "private address": r"\b(?:10|127|192\.168|172\.(?:1[6-9]|2[0-9]|3[01]))(?:\.\d{1,3}){2,3}\b",
+    "signing": r"(?i)\b(?:DEVELOPMENT_TEAM|PROVISIONING_PROFILE(?:_SPECIFIER)?|CODE_SIGN_IDENTITY)\s*=",
+    "unexpected bundle": r'PRODUCT_BUNDLE_IDENTIFIER\s*=\s*(?!\s*"?org\.example\.DuoLayoutLab"?;)\S+',
+    "local file URI": r"(?i)file:/{2,3}[\w~]",
+}
+compiled = {k: re.compile(v) for k, v in patterns.items()}
+
+def scan_text(text):
+    normalized = normalize(text)
+    if any(term in normalized for term in terms):
+        issue("private term")
+    for name, pattern in compiled.items():
+        if pattern.search(text):
+            issue(name)
+    for url in re.findall(r"""https?://[^\s<>'"`\\)\]]+""", text, flags=re.I):
+        if url not in {"http://www.w3.org/2000/svg", "http://www.w3.org/1999/xlink"} and not approved(url):
+            issue("unreviewed link")
+
+def check_path(name):
+    path = PurePosixPath(name)
+    scan_text(name)
+    if path.is_absolute() or ".." in path.parts or "\\" in name:
+        issue("unsafe relative path")
+    if set(path.parts) & {".git", ".review", "xcuserdata", ".build", "DerivedData", ".code-review-graph"}:
+        issue("private auxiliary file")
+    if path.suffix.lower() in {".p12", ".cer", ".mobileprovision", ".ipa", ".key", ".xcuserstate", ".env"}:
+        issue("unexpected product or key")
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+manifest = json.loads(Path("docs/assets/manifest.json").read_text(encoding="utf-8"))
+expected = {a["path"]: a["sha256"] for a in manifest}
+image_hashes = set(expected.values())
+image_scheme = re.compile(r"data:image/(?:png|svg\+xml);base64,([A-Za-z0-9+/=]{50,})")
+
+def embedded(match):
+    content = base64.b64decode(match[1], validate=True)
+    if digest(content) not in image_hashes:
+        issue("unregistered embedded asset")
+    totals["embedded images"] += 1
+    return "[image]"
+
+def png(data):
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        issue("invalid PNG")
+        return
+    index = 8
+    while index < len(data):
+        n, kind = struct.unpack(">I4s", data[index:index+8])
+        body = data[index+8:index+8+n]
+        crc = struct.unpack(">I", data[index+8+n:index+12+n])[0]
+        if binascii.crc32(kind+body) != crc:
+            issue("invalid checksum")
+        if kind == b"caBX":
+            # Keep signed provenance, check it for private terms without logging IDs.
+            metadata = normalize(body.decode("utf8", errors="ignore"))
+            if any(term in metadata for term in terms):
+                issue("private image term")
+            if compiled["home path"].search(metadata):
+                issue("image path")
+            totals["provenance chunks"] += 1
+        elif kind not in {b"IHDR", b"IDAT", b"IEND", b"PLTE", b"tRNS", b"sRGB", b"gAMA", b"cHRM", b"pHYs"}:
+            issue("review image metadata")
+        index += n+12
+        if kind == b"IEND":
+            if index != len(data):
+                issue("bytes after PNG end")
+            break
+
+def scan(data, name):
+    if data.startswith(b"\x89PNG"):
+        png(data)
+        return
+    try:
+        s = data.decode("utf-8")
+    except UnicodeDecodeError:
+        issue("unreviewed binary")
+        return
+    s = image_scheme.sub(embedded, s)
+    scan_text(s)
+    if name.lower().endswith(".svg"):
+        for node in ET.fromstring(s).iter():
+            if node.tag.split("}")[-1] in {"script", "foreignObject", "image", "metadata"}:
+                issue("active SVG content")
+            if any(attr.lower().startswith("on") or attr.endswith("href") for attr in node.attrib):
+                issue("SVG event or external reference")
+
+files = sorted(candidates())
+hashes = {}
+images = []
+for file in files:
+    key = file.as_posix()
+    check_path(key)
+    if file.is_symlink() or ROOT not in file.resolve().parents or not file.is_file():
+        issue("nonlocal or missing candidate")
+        continue
+    data = file.read_bytes()
+    hashes[key] = digest(data)
+    if file.suffix in {".png", ".svg"}:
+        if expected.get(key) != hashes[key]:
+            issue("unregistered or changed asset")
+        if file.suffix == ".png":
+            images.append(str(file))
+        totals["registered assets"] += 1
+    scan(data, key)
+    totals["candidates"] += 1
+if not set(expected).issubset(hashes):
+    issue("missing registered asset")
+if args.ocr:
+    result = subprocess.check_output(["xcrun", "swift", "Scripts/read-image-text.swift", *images])
+    for item in json.loads(result):
+        scan_text("\n".join(item["lines"]))
+        totals["OCR images"] += 1
+    if totals["OCR images"] != len(images):
+        issue("incomplete OCR")
+for file in args.export:
+    if file.is_symlink():
+        raise SystemExit("Refusing a symlink export")
+    scan(file.read_bytes(), file.name)
+    totals["exports"] += 1
+if args.archive:
+    with zipfile.ZipFile(args.archive) as z:
+        archive_names = set()
+        directories = {parent.as_posix() + "/" for f in hashes for parent in PurePosixPath(f).parents
+                       if parent != PurePosixPath(".")}
+        for entry in z.infolist():
+            check_path(entry.filename)
+            # git archive includes explicit entries for the parent directories.
+            # Only accept unique, empty directory entries for actual source paths.
+            if entry.is_dir():
+                mode = (entry.external_attr >> 16) & 0o170000
+                if entry.filename not in directories or entry.file_size or mode not in (0, 0o040000):
+                    issue("unexpected archive directory")
+                directories.discard(entry.filename)
+                continue
+            if entry.filename in archive_names or entry.filename not in hashes or entry.file_size > 64*1024*1024:
+                issue("unexpected archive member")
+                continue
+            if (entry.external_attr >> 16) & 0o170000 == 0o120000:
+                issue("archive symlink")
+                continue
+            archive_names.add(entry.filename)
+            if digest(z.read(entry)) != hashes.get(entry.filename):
+                issue("archive content mismatch")
+            totals["archive files"] += 1
+        if set(hashes) != archive_names:
+            issue("missing archive members")
+if args.history and (ROOT / ".git").exists():
+    revs = git("rev-list", "--all", "--objects").decode("utf8").splitlines()
+    for line in revs:
+        ref, _, name = line.partition(" ")
+        check_path(name)
+        kind = git("cat-file", "-t", ref).strip().decode()
+        if kind in {"blob", "commit", "tag"}:
+            data = git("cat-file", kind, ref)
+            if kind in {"commit", "tag"}:
+                # Keep the full message and author name under review. Exempt only
+                # GitHub's masked email format in actual Git identity headers.
+                headers, sep, message = data.partition(b"\n\n")
+                headers = re.sub(
+                    rb"(?m)^((?:author|committer|tagger) [^<>\n]*<)(?:[0-9]+\+)?[A-Za-z0-9-]+@users\.noreply\.github\.com(> \d+ [+-]\d{4})$",
+                    rb"\1github-noreply\2", headers
+                )
+                data = headers + sep + message
+            if kind == "blob" and data.startswith(b"\x89PNG") and digest(data) not in image_hashes:
+                issue("unregistered historical PNG")
+            scan(data, name)
+    for name in git("for-each-ref", "--format=%(refname)").decode().splitlines():
+        scan_text(name)
+    totals["reachable objects"] = len(revs)
+print(json.dumps(dict(totals), sort_keys=True))
+if failures:
+    print(json.dumps(dict(failures), sort_keys=True))
+    raise SystemExit(1)
+print("PASS · Inspect visuals, provenance, rights and release scope separately.")

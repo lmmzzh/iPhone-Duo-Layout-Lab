@@ -1,0 +1,59 @@
+/* A point grid is fixed at design size and scaled once, as a unit. */
+.duo-tools{container-type:inline-size;min-width:0}
+.duo-poses,.duo-scales{background:var(--bg);padding:4px;gap:4px;border:1px solid var(--line);border-radius:12px}
+.duo-poses{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.duo-poses.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.duo-tools button{border-radius:8px;min-height:38px;line-height:1.28;letter-spacing:-.01em;color:var(--muted);padding:5px;font-size:.83rem;font-weight:590}
+.duo-poses svg{flex:none;overflow:visible}
+.duo-tools button[aria-pressed=true]{color:var(--mint);background:var(--active)}
+.duo-tools button:hover{color:var(--ink)}
+.duo-meter,.duo-scales,.duo-dim{display:flex;align-items:center;flex-wrap:wrap}
+.duo-meter{gap:6px 12px;justify-content:space-between;padding:10px 0}
+.duo-dim{color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums;line-height:1.4;gap:2px 14px}
+.duo-dim b{font-weight:610;color:var(--ink);font-size:.95rem}
+.duo-dim b span{color:var(--mint);margin-left:4px;font-family:var(--mono);letter-spacing:-.025em}
+.duo-scales{padding:3px;gap:2px;max-width:100%;border-radius:10px}
+.duo-scales button{font-size:.79rem;min-height:30px;min-width:40px;padding:4px 9px;border-radius:7px}
+.duo-factor{font:600 .78rem var(--mono);letter-spacing:-.035em;color:var(--muted);text-align:center;min-width:56px}
+.duo-viewport{position:relative;width:100%;min-width:0;padding:6px;overflow:hidden;overscroll-behavior:contain}
+.duo-viewport[data-zoom=same]{display:grid;place-items:center}
+.duo-viewport[data-zoom=actual] :is(.orbit-content,.fold-primary,.fold-secondary,.short-sim){overscroll-behavior:auto}
+.duo-viewport[data-zoom=actual]{overflow:auto;scrollbar-color:#435b79 #0b1729;scrollbar-width:thin}
+.duo-rack{position:relative;overflow:clip;margin-inline:auto;flex:none;width:0;height:0}
+.duo-canvas{position:absolute;top:0;left:0;transform-origin:0 0;overflow:hidden;border-radius:32px;background:#09172a;color:#edf4ff;isolation:isolate;font:16px/1.55 var(--sans);text-align:start;letter-spacing:normal}
+.duo-canvas::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #799dc9aa;z-index:3}
+.duo-canvas .sim{display:block;width:100%;height:100%;max-height:none}
+.duo-stage,#drawing.single:not(:has(.scene)){background:radial-gradient(ellipse at 50% 46%,#13294155,transparent 80%),radial-gradient(#89a9c51a .85px,transparent .95px) center/17px 17px,#060f1e;border-radius:13px;padding-block:6px}
+.duo-reference{margin:26px 0 10px}
+.duo-reference a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.duo-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0;padding:20px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.duo-list>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;font-size:.9rem;font-variant-numeric:tabular-nums}
+.duo-list b{font-weight:600;margin:9px 0 3px}
+.duo-list small{color:var(--muted);font-size:.82rem}
+.plate{display:flex;align-items:center;justify-content:center;width:85%;aspect-ratio:1}
+.plate span{display:block;position:relative;background:linear-gradient(150deg,#225975,#0e2340);border-radius:8%;box-shadow:inset 0 0 0 1.5px #73d6c8}
+.plate [data-plate=portrait]::before,.plate [data-plate=landscape]::before{content:'';position:absolute;background:#ffbe8d}
+.plate [data-plate=portrait]::before{height:1.5px;inset:50% 0 auto}
+.plate [data-plate=landscape]::before{width:1.5px;inset:0 auto 0 50%}
+@container (max-width:770px){
+ .duo-poses.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .duo-poses.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .duo-dim{flex-direction:column;align-items:start}
+}
+@container (max-width:475px){
+ .duo-meter{justify-content:center;padding-block:8px}
+ .duo-dim{flex-direction:row;font-size:.74rem;justify-content:center;gap:2px 8px}
+ .duo-dim b{font-size:.82rem}
+ .duo-poses button{font-size:.76rem;min-height:36px;padding:3px;gap:5px}
+ .duo-poses{gap:2px;padding:3px}
+ .duo-scales button{padding:4px 7px}
+}
+@container (max-width:376px){
+ .duo-poses svg{display:none}
+ .duo-poses button{font-size:.74rem;overflow-wrap:anywhere}
+}
+@media(max-width:680px){
+ .duo-list{grid-template-columns:repeat(2,minmax(0,1fr));padding:11px;gap:15px 8px}
+ .duo-list>div{font-size:.8rem}
+ .duo-list small{font-size:.74rem}
+}

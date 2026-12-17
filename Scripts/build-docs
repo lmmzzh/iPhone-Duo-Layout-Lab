@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Assemble a deterministic offline guide from local, reviewable sources."""
+import base64
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+docs = ROOT / "docs"
+site = docs / "playgrounds"
+
+def read(path):
+    if path.is_symlink() or ROOT not in path.resolve().parents:
+        raise ValueError("Only project files may be embedded")
+    return path.read_text(encoding="utf-8")
+
+def data_url(path, kind):
+    if path.is_symlink() or ROOT not in path.resolve().parents:
+        raise ValueError("Untrusted asset path")
+    return "data:image/" + kind + ";base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+def load(path):
+    return json.loads(read(path))
+
+def compile_page():
+    icon = data_url(docs / "assets/icons/orbit.svg", "svg+xml")
+    images = {stem: data_url(ROOT / "Demo/DuoLayoutLab/Resources" / (stem + ".png"), "png")
+              for stem in ("aster", "lyra", "ember")}
+    images["concept"] = data_url(docs / "assets/concepts/b-atlas.png", "png")
+    images["icon"] = icon
+    for name in ("insets", "anchor", "regions"):
+        images[name] = data_url(docs / "assets/diagrams" / (name + ".svg"), "svg+xml")
+    code = {}
+    for folder, ext in (("SwiftUI", "swift"), ("UIKit", "swift"), ("Objective-C", "m")):
+        for file in sorted((ROOT / "Examples" / folder).glob("*." + ext)):
+            mode = {"SwiftUI": "swift", "UIKit": "ui", "Objective-C": "objc"}[folder]
+            if "Frame" in file.name:
+                mode = "frame"
+            code.setdefault(file.name[:2], {})[mode] = {
+                "path": file.relative_to(ROOT).as_posix(), "text": read(file)
+            }
+    content = {"code": code, "images": images, "labs": load(site / "labs.json"),
+               "project": "https://github.com/lmmzzh/iPhone-Duo-Layout-Lab",
+               "cc": "https://creativecommons.org/licenses/by/4.0/", "mit": read(ROOT / "LICENSE"),
+               "sources": load(site / "references.json"), "devices": load(site / "devices.json")}
+    for lang, folder in [("zh", "zh-CN"), ("en", "en")]:
+        content[lang] = {key: load(docs / folder / f"{key}.json") for key in ["chapters", "faults"]}
+    payload = json.dumps(content, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    css = "\n".join(read(site / name) for name in ("guide.css", "experiments.css", "orbit.css", "geometry.css"))
+    js = "\n".join(read(site / name) for name in ("core.js", "geometry.js", "experiments.js", "orbit.js", "guide.js"))
+    if "</script" in js.lower() or "</style" in css.lower():
+        raise ValueError("Unexpected end tag")
+    shell = read(site / "shell.html")
+    return shell.replace("@@ICON@@", icon).replace("@@CSS@@", css).replace("@@JS@@", js).replace("@@DATA@@", payload)
+
+if __name__ == "__main__":
+    html = compile_page()
+    out = docs / "index.html"
+    if "--check" in sys.argv:
+        if not out.is_file() or read(out) != html:
+            raise SystemExit("Regenerate docs/index.html with Scripts/build-docs")
+    else:
+        out.write_text(html, encoding="utf-8")
+    print(f"docs/index.html · {len(html.encode('utf-8')):,} bytes · offline")

@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Type-check each copyable file on its own and the entire iOS source set together."""
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+import subprocess
+import os
+root = Path(__file__).resolve().parents[1]
+os.chdir(root)
+sdk = subprocess.check_output(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"], text=True).strip()
+target = "arm64-apple-ios17.0-simulator"
+swift = ["xcrun", "swiftc", "-typecheck", "-parse-as-library", "-sdk", sdk,
+         "-target", target, "-swift-version", "5", "-warnings-as-errors"]
+objc = ["xcrun", "clang", "-fsyntax-only", "-fobjc-arc", "-isysroot", sdk, "-target", target, "-Werror"]
+copies = sorted(Path("Examples").glob("*/*.swift"))
+supplements = sorted(Path("Examples").glob("*/*.m"))
+assert len(copies) >= 25 and supplements
+
+def check(path):
+    subprocess.run([*(objc if path.suffix == ".m" else swift), str(path)], check=True)
+    return str(path)
+
+with ThreadPoolExecutor(max_workers=3) as pool:
+    for name in pool.map(check, copies + supplements):
+        print("OK", name, flush=True)
+demo = sorted(Path("Demo/DuoLayoutLab").rglob("*.swift"))
+subprocess.run(swift + ["-D", "DEBUG"] + list(map(str, demo + copies)), check=True)
+print(f"Checked {len(copies)} Swift examples, {len(supplements)} Objective-C examples and {len(demo)} app sources.")

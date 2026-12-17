@@ -1,0 +1,287 @@
+[
+  {
+    "id": 0,
+    "name": "Meet iPhone Duo",
+    "lab": 6,
+    "title": "One observation in six screen poses",
+    "lead": "Find Aster Vale at 20:10. Check its rings, add it to your plan and carry that selection into the sky chart. When the device changes shape, can you continue the same task?",
+    "topic": "How a fold changes the layout",
+    "explain": "Switch from open landscape to partial landscape. The canvas remains 951 × 669 pt. The chart and the plan avoid the midline. Turn to partial portrait and the regions stack vertically. This is a flat layout projection. Viewing angle does not shorten a layout axis.",
+    "method": "Compare at one scale",
+    "action": "Choose Same scale to compare relative sizes across the six poses. Fit shows the entire display in the available space. Open Orbit Notes, select a target, add it to your plan and close the device. Is the primary action still reachable?",
+    "rule": "Preserve the target and the primary action, then allocate space to the illustration.",
+    "verify": "Your target and its plan membership survive a size change.",
+    "play": "pose",
+    "refs": [
+      0,
+      3,
+      4,
+      22
+    ]
+  },
+  {
+    "id": 1,
+    "name": "Windows, containers & size classes",
+    "lab": 6,
+    "title": "Measure the container before choosing columns",
+    "lead": "The same inner display can host a full-width window or a narrow sidebar. Each component needs to know the size it actually receives.",
+    "topic": "Three different measurements",
+    "explain": "The window gives the outer boundary. Navigation, sheets and split views subdivide it. Local margins reduce the content proposal again. A size class helps choose a navigation pattern, but it cannot tell whether two particular buttons fit.",
+    "method": "Find the threshold from the content",
+    "action": "Select a display, then resize its child container. Add the minimum art width, ideal text width and spacing. Larger type needs more width. A shallow container may require smaller artwork or scrolling even when it is wide enough.",
+    "rule": "This exercise starts with 280 + 330 + 16 points. All three values are sample design choices.",
+    "verify": "Test both sides of the threshold and change type size. Selection should survive reflow.",
+    "play": "measure",
+    "refs": [
+      0,
+      6,
+      22
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Asymmetric safe areas",
+    "lab": 1,
+    "title": "Why is a narrower card still off center?",
+    "lead": "Set the left inset to 56 and the right to 12. Both cards have the same width, yet their midpoints differ by 22 points.",
+    "topic": "Use the same reference for size and position",
+    "explain": "For width W and insets L and R, the usable interval runs from L to W − R. Its width is W − L − R and its center is L + (W − L − R) / 2. Include the parent’s minX when the origin is nonzero.",
+    "method": "Reverse the sign",
+    "action": "Swap the insets. The faulty card drifts to the other side. Equal insets conceal the defect. When using a layout guide, constrain both size and position to that guide.",
+    "rule": "Safe midpoint − window midpoint = (L − R) / 2. Amber strips are additional teaching insets.",
+    "verify": "Verify both edges and the midpoint. Hit-test the controls after moving them.",
+    "play": "safe",
+    "refs": [
+      5,
+      0
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Folds & reserved regions",
+    "lab": 2,
+    "title": "Place the whole target outside reserved regions",
+    "lead": "Compare the vertical division in partial landscape with the horizontal one in partial portrait. A visible plus sign can still have an obstructed edge. Check the whole hit area.",
+    "topic": "Division and occlusion",
+    "explain": "A fold may create a division. A camera may create an occlusion. On iOS 27.1 and later, query the view or GeometryProxy for regions. A query that includes inactive regions answers a different question from the default active-region query.",
+    "method": "Preserve another way in",
+    "action": "Express regions and their margins in the control’s coordinate space. Try the preferred position, then the edges. Reject any candidate outside the available area. If none fits, keep the same action below the picture.",
+    "rule": "The native lab draws system regions in red. Amber obstacles in this guide are synthetic.",
+    "verify": "Try the center, four corners and the old location. The action must also work with no reported regions.",
+    "play": "region",
+    "refs": [
+      2,
+      20,
+      21
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Arrangement views",
+    "lab": 3,
+    "title": "Keep the planet and its notes together",
+    "lead": "A target’s picture and notes form a related pair. Choosing a different record and going back are navigation decisions. Give each relationship its own container.",
+    "topic": "Keep a path to secondary content",
+    "explain": "ArrangementView and UIArrangementViewController take two related panes on iOS 27.1 and later. This lab permits horizontal splitting. When space or the preferred axis hides the secondary pane, the primary keeps a Details action.",
+    "method": "Choose a relationship",
+    "action": "Use split for reading both panes and overlay when temporary overlap is acceptable. Put navigation outside the arrangement and scrolling inside each pane. Older systems use a primary route or a conventional pair.",
+    "rule": "When a selection determines which detail to navigate to, consider NavigationSplitView or UISplitViewController.",
+    "verify": "Hide the secondary pane, open Details, compare the name and time, then widen the window.",
+    "play": "split",
+    "refs": [
+      2,
+      18,
+      19,
+      11,
+      16
+    ]
+  },
+  {
+    "id": 5,
+    "name": "System bars & navigation",
+    "lab": 4,
+    "title": "Let system navigation respond to the space",
+    "lead": "Switch between Explore and Saved. Watch which toolbar actions stay available. Hold SDK, OS, viewport and keyboard conditions constant for each comparison.",
+    "topic": "Separate destinations from tool placement",
+    "explain": "Use TabView or UITabBarController for peer destinations. A split navigation container can link a list to its detail. A path records deeper navigation. An arrangement has no back stack.",
+    "method": "Plan for overflow",
+    "action": "With adaptive system containers, the outer display and the landscape inner display typically use vertical controls. The portrait inner display keeps horizontal bars. The diagram uses a right or bottom bar. Verify placement and overflow when rotating, entering Split View or bringing up the keyboard.",
+    "rule": "The drawing illustrates one allocation. Record real bar placement and overflow under known conditions.",
+    "verify": "Choose Lyra Drift, open the chart and return twice. Check the active tab and the navigation path separately.",
+    "play": "system",
+    "refs": [
+      1,
+      13,
+      17,
+      11,
+      22,
+      3
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Custom navigation",
+    "lab": 5,
+    "title": "Reserve a custom strip once",
+    "lead": "Move the bar from bottom to side without changing the window. If content loses twice the width, inspect the parent and the child for duplicate deductions.",
+    "topic": "Identify the owner",
+    "explain": "Place the custom strip beside the page in a stack. The stack already allocates the strip. When hiding it, release its dimensions, hit area and accessibility elements together.",
+    "method": "Visibility is only the first check",
+    "action": "Tint the actual hit rectangles. Inspect transparent overlays, stale frames and the gaps between neighbors. Disable hit testing on decoration. Check system edge gestures on hardware.",
+    "rule": "The custom strip is 64 points in this exercise. System tab bars determine their own geometry.",
+    "verify": "Move and hide the strip. Measure the content width and tap its edges and neighbors.",
+    "play": "custom",
+    "refs": [
+      1,
+      3
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Content-driven layout",
+    "lab": 6,
+    "title": "Prioritize the task over the illustration",
+    "lead": "Shorten the intro panel inside a fixed display. Shrink decoration to make room for the instructions and Continue, then allow scrolling as needed.",
+    "topic": "Measure the candidates",
+    "explain": "In SwiftUI, try a row with intrinsic label widths and then a wrapping stack using ViewThatFits. In UIKit, measure fitting sizes and gaps before choosing the stack axis. Compressed labels can give a false fit.",
+    "method": "Finish onboarding in a short window",
+    "action": "Limit the illustration’s height and let body copy grow. Put Continue in the same scrolling region as the copy. A larger container may fit the sky and the planning panel side by side.",
+    "rule": "Both columns must have a readable width before using a pair.",
+    "verify": "Combine a shallow window, longest copy and enlarged text. Scroll to the last action and press it.",
+    "play": "adaptive",
+    "refs": [
+      6,
+      0
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Dynamic Type & localization",
+    "lab": 8,
+    "title": "Use the longest sentence in the smallest space",
+    "lead": "Expand Observation reminders to a sentence, then increase Dynamic Type. Watch how the place name, value and switch compete for the same row.",
+    "topic": "Respond to type",
+    "explain": "Use system text styles. UIKit labels can wrap and respond to content size changes. Give the switch an accessible label even when its caption is nearby. Move its value or control onto another line when needed.",
+    "method": "Treat translation as a layout input",
+    "action": "Exercise punctuation, numerals, long words and right-to-left reading order. Monospaced digits stabilize time. Use leading and trailing for reading order. Physical inset tests explicitly compare left and right.",
+    "rule": "Respect the reader’s size choice. Try wrapping, axis changes and scrolling first.",
+    "verify": "Check clipping, line spacing and the switch target. Listen to the whole label and state with VoiceOver.",
+    "play": "type",
+    "refs": [
+      9,
+      12,
+      6
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Scroll position & reading anchors",
+    "lab": 7,
+    "title": "Resume in the middle of Night 12",
+    "lead": "The same 900-point offset may show different records after a width change. Start with the record the reader is looking at.",
+    "topic": "Remember identity and progress",
+    "explain": "Capture the first intersecting ID and the fraction of the row above the viewport. Find the same ID after layout. Recalculate the offset using its new height and clamp to legal scroll bounds.",
+    "method": "Handle changes in content and timing",
+    "action": "Wait until the new rows have been measured. Avoid replacing the bookmark with transient offsets while restoring it. If a record disappears, use a surviving neighbor. This small demo measures all rows. Limit sampling for large feeds.",
+    "rule": "New offset = new row start + fraction × new row height. Clamp near the end.",
+    "verify": "Try the middle, first and last rows. Insert a new observation at the beginning.",
+    "play": "scroll",
+    "refs": [
+      14,
+      8
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Keyboard & sheets",
+    "lab": 9,
+    "title": "Finish a search with the keyboard visible",
+    "lead": "Type Cedar in the location sheet. Select Cedar Lake and resize. Cancel and Done should still have clear, distinct outcomes.",
+    "topic": "Constrain the visible list",
+    "explain": "UIKit places the list above the safe boundary and keyboardLayoutGuide. SwiftUI keeps keyboard avoidance, a scrolling list and toolbar actions. Subtracting keyboard height again reduces usable space twice.",
+    "method": "Separate draft and commit",
+    "action": "Search text, pending choice and saved site are separate values. Cancel abandons the draft location. If focus should return, request it after the field is attached. Test hardware and floating keyboards separately.",
+    "rule": "Keyboard height, sheet height and visible content height are different quantities.",
+    "verify": "Try a missing location, clear the query, cancel, then select and confirm. Check the committed site.",
+    "play": "keyboard",
+    "refs": [
+      7,
+      1
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Preserving state across changes",
+    "lab": 10,
+    "title": "Anchor the chart to its content",
+    "lead": "Zoom in twice and move a star to the crosshair. Resize the viewport. The same logical position should stay under the crosshair.",
+    "topic": "Keep auto fit distinct from manual viewing",
+    "explain": "Automatic framing can respond to the new viewport. After manipulation, retain zoom and normalize the center in image space between zero and one. Resolve the new drawing size first and apply the offset second.",
+    "method": "Own state above layout branches",
+    "action": "Keep selection, plan, search, reading position and route in an outer model. Pass that same model to replacement views. This example covers one session and does not persist after termination.",
+    "rule": "The normalized point survives resizing. Fit explicitly resets the point and scale.",
+    "verify": "Close, open, rotate and close again. Compare position, zoom, selection, query and path.",
+    "play": "state",
+    "refs": [
+      0,
+      2
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Bridging UIKit & SwiftUI",
+    "lab": 12,
+    "title": "Assign each inset to one framework",
+    "lead": "A SwiftUI page acquires an extra gutter inside a UIKit controller. Walk the view tree until you find the first change in bounds.",
+    "topic": "Measure from outside in",
+    "explain": "Record parent bounds and safe area, child root frame and proposed SwiftUI size. A UIHostingController needs the complete child-controller lifecycle. UIViewRepresentable should update the existing view with fresh data.",
+    "method": "Give spacing one owner",
+    "action": "After a parent establishes its safe boundary, add only intentional local padding. Passing the same inset again duplicates it. Measure a UILabel’s natural height after supplying a width.",
+    "rule": "Similar-looking margins can be measured in different coordinate systems. Record the edges before moving them.",
+    "verify": "Change the extra gutter from zero to 40. Compare both hosting directions.",
+    "play": "bridge",
+    "refs": [
+      10,
+      15,
+      5
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Ten failure experiments",
+    "lab": 11,
+    "title": "Ten reproducible layout failures",
+    "lead": "Pick a failure and change one condition while keeping the content fixed. Compare the two results, then repeat the check in the corresponding native lab.",
+    "topic": "Investigate the symptom",
+    "explain": "Describe the observed and expected outcomes first. Reduce to one trigger such as width, keyboard, type or state. If both previews look alike, restore the initial trigger.",
+    "method": "Capture useful evidence",
+    "action": "Keep the pose, input and output together. A diagram demonstrates geometric relationships. Check focus, gestures and hit testing in a running native interface.",
+    "rule": "The faulty algorithms below are controlled teaching examples.",
+    "verify": "Trigger the failure, verify the repair, then reverse the input and check recovery.",
+    "play": "faults",
+    "refs": [
+      0,
+      2
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Project migration checklist",
+    "lab": 11,
+    "title": "Take the experiment into a project",
+    "lead": "Choose an end-to-end flow that includes typing, changing screens and returning. Keep a separate record for each device, OS and condition.",
+    "topic": "Start at risky boundaries",
+    "explain": "Inspect global screen constants, fixed heights, repeated edge deductions, overlay toolbars and local state tied to disposable views. Isolate one reproducible deviation per change.",
+    "method": "Separate four kinds of evidence",
+    "action": "Static checks cover syntax and constraints. A build verifies creation of the target product. A rendered image documents appearance under specific conditions. Gestures, assistive technology and continuity require interaction.",
+    "rule": "Checks live only in the current page session. Export a record of what you verified.",
+    "verify": "After the happy path, test cancel, back, repetition, split windows and the older OS fallback.",
+    "play": "checklist",
+    "refs": [
+      0,
+      3,
+      4,
+      22
+    ]
+  }
+]

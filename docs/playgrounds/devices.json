@@ -1,0 +1,16 @@
+{
+  "renderScale": 3,
+  "captureSource": "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/",
+  "displays": {
+    "outer": { "capture": [1398, 2034] },
+    "inner": { "capture": [2007, 2853] }
+  },
+  "poses": [
+    { "id": "closed",    "display": "outer", "wide": false, "partial": false, "zh": "折叠竖屏", "en": "Closed portrait" },
+    { "id": "turned",    "display": "outer", "wide": true,  "partial": false, "zh": "折叠横屏", "en": "Closed landscape" },
+    { "id": "table",     "display": "inner", "wide": false, "partial": true,  "zh": "半展竖屏", "en": "Partial portrait" },
+    { "id": "book",      "display": "inner", "wide": true,  "partial": true,  "zh": "半展横屏", "en": "Partial landscape" },
+    { "id": "portrait",  "display": "inner", "wide": false, "partial": false, "zh": "展开竖屏", "en": "Open portrait" },
+    { "id": "landscape", "display": "inner", "wide": true,  "partial": false, "zh": "展开横屏", "en": "Open landscape" }
+  ]
+}

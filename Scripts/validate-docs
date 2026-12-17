@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Verify the offline guide, bilingual routing, local references and Xcode sources."""
+from html.parser import HTMLParser
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import urllib.parse
+import xml.etree.ElementTree as ET
+from public_links import approved
+
+root = Path(__file__).resolve().parents[1]
+os.chdir(root)
+subprocess.run([sys.executable, "Scripts/build-docs", "--check"], check=True)
+
+class Reader(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.payload = ""
+        self.entered = False
+        self.policy = ""
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        key = a.get("id")
+        if key:
+            assert key not in self.ids, "Duplicate HTML id"
+            self.ids.add(key)
+        if tag == "script":
+            assert not a.get("src")
+            self.entered = key == "payload"
+        if tag == "meta" and a.get("http-equiv") == "Content-Security-Policy":
+            self.policy = a.get("content", "")
+        if tag in ("img", "link", "iframe"):
+            assert a.get("src", a.get("href", "")).startswith("data:")
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.entered = False
+    def handle_data(self, value):
+        if self.entered:
+            self.payload += value
+
+reader = Reader()
+reader.feed(Path("docs/index.html").read_text(encoding="utf8"))
+reader.close()
+assert {"mast", "page", "rail", "payload", "overlay"}.issubset(reader.ids)
+assert "connect-src 'none'" in reader.policy and "default-src 'none'" in reader.policy
+content = json.loads(reader.payload)
+assert content["mit"] == Path("LICENSE").read_text(encoding="utf8")
+assert content["mit"].startswith("MIT License\n\nCopyright (c) 2026 lmmzzh")
+assert content["cc"] == "https://creativecommons.org/licenses/by/4.0/"
+assert content["project"] == "https://github.com/lmmzzh/iPhone-Duo-Layout-Lab"
+assert content["cc"] in Path("LICENSE-CONTENT.md").read_text(encoding="utf8")
+labs = content["labs"]
+assert [x["id"] for x in labs] == list(range(1, 13))
+assert all({"goal", "goalZH", "steps", "stepsZH", "expect", "expectZH"} <= x.keys() for x in labs)
+sources = content["sources"]
+assert all(urllib.parse.urlsplit(s["url"]).hostname == "developer.apple.com" for s in sources)
+assert len({s["url"] for s in sources}) == len(sources)
+# Independent App Store Connect reference values keep a bad source edit from
+# silently changing the SVG, the legend and the derived point grid together.
+devices = content["devices"]
+assert devices["captureSource"] == "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/"
+assert devices["captureSource"] in {ref["url"] for ref in sources}
+assert devices["renderScale"] == 3
+assert devices["displays"] == {"outer": {"capture": [1398, 2034]}, "inner": {"capture": [2007, 2853]}}
+assert len(devices["poses"]) == 6
+frames = {}
+for pose in devices["poses"]:
+    pair = devices["displays"][pose["display"]]["capture"]
+    w, h = [v // devices["renderScale"] for v in (pair[::-1] if pose["wide"] else pair)]
+    frames[pose["id"]] = (w, h, pose["partial"])
+    assert pose["zh"] and pose["en"]
+assert frames == {"closed": (466, 678, False), "turned": (678, 466, False),
+                  "book": (951, 669, True), "table": (669, 951, True),
+                  "portrait": (669, 951, False), "landscape": (951, 669, False)}
+for stem, expected in {"anchor": "landscape", "insets": "turned", "regions": "book"}.items():
+    image = ET.parse(Path("docs/assets/diagrams") / (stem + ".svg")).getroot()
+    w, h, _ = frames[expected]
+    assert image.get("data-screen") == expected and image.get("viewBox") == f"0 0 {w} {h}"
+    assert (image.get("width"), image.get("height")) == (str(w), str(h))
+assert set(content["code"]) == {f"{i:02d}" for i in range(1, 13)}
+files = set()
+for number, examples in content["code"].items():
+    assert set(examples) == ({"ui", "swift", "frame", "objc"} if number == "01" else {"ui", "swift"})
+    for example in examples.values():
+        p = Path(example["path"])
+        assert p.parts[0] == "Examples" and p.name[:2] == number and ".." not in p.parts
+        assert p.read_text(encoding="utf8") == example["text"]
+        files.add(p)
+assert files == {p for p in Path("Examples").glob("*/*") if p.suffix in {".swift", ".m"}}
+for lang in ("zh", "en"):
+    chapters = content[lang]["chapters"]
+    failures = content[lang]["faults"]
+    assert [c["id"] for c in chapters] == list(range(15))
+    assert [f["id"] for f in failures] == list(range(1, 11))
+    for c in chapters:
+        assert c["lab"] in range(1, 13) and c["refs"]
+        assert all(index in range(len(sources)) for index in c["refs"])
+        assert all(c.get(k, "").strip() for k in ("title", "lead", "topic", "explain", "method", "action", "rule", "verify", "play"))
+    for f in failures:
+        assert f["chapter"] in range(15) and f["lab"] in range(1, 13)
+        assert all(f.get(k, "").strip() for k in ("name", "trigger", "why", "bad", "good", "verify", "play"))
+    for lab in labs:
+        chapter = chapters[lab["chapter"]]
+        assert chapter["lab"] == lab["id"] or (lab["id"] == 11 and chapter["id"] == 5)
+for section in ["chapters", "faults"]:
+    for zh, en in zip(content["zh"][section], content["en"][section]):
+        assert all(zh.get(k) == en.get(k) for k in ("id", "lab", "play", "refs", "chapter"))
+        assert zh["name"] != en["name"]
+project = Path("Demo/DuoLayoutLab.xcodeproj")
+pbx = (project / "project.pbxproj").read_text(encoding="utf8")
+paths = re.findall(r'\bpath = "([^"]+)";', pbx)
+members = {(Path("Demo") / p).resolve() for p in paths}
+assert all(root in p.parents and p.is_file() for p in members)
+assert len(paths) == len(members)
+expected = list(Path("Demo/DuoLayoutLab").rglob("*.swift")) + list(Path("Examples").rglob("*.swift"))
+expected += list(Path("Demo/DuoLayoutLab/Resources").glob("*.png"))
+expected += [Path("docs/index.html"), Path("docs/playgrounds/labs.json")]
+assert {p.resolve() for p in expected} == members, "Xcode references out of sync"
+assert "PBXShellScriptBuildPhase" not in pbx
+ET.parse(project / "xcshareddata/xcschemes/DuoLayoutLab.xcscheme")
+links = 0
+for md in [*Path(".").glob("*.md"), *Path("docs").rglob("*.md"), *Path("Tests").rglob("*.md")]:
+    text = md.read_text(encoding="utf8")
+    for target in re.findall(r'\]\(([^)\s]+)\)', text) + re.findall(r'<img [^>]*src="([^"]+)"', text):
+        url = urllib.parse.urlsplit(target)
+        if url.scheme:
+            assert approved(target), f"Unreviewed link in {md}"
+            continue
+        dest = (md.parent / urllib.parse.unquote(url.path)).resolve()
+        assert root in dest.parents and dest.exists(), f"Missing local link in {md}"
+        if url.fragment:
+            assert dest.name == "index.html" and url.fragment in [f"ch{i:02d}" for i in range(15)]
+        links += 1
+print(f"PASS · 6 poses, 3 full-screen SVGs, 2 × 15 chapters, 2 × 10 failures, 12 native labs, {len(files)} source snippets, {links} local references, {len(members)} Xcode inputs.")

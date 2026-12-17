@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="678" height="466" viewBox="0 0 678 466" data-screen="turned" role="img" aria-labelledby="title">
+  <title id="title">Outer display 678 × 466 pt. An inset of 56 pt on the left and 12 pt on the right shifts the center by 22 pt.</title>
+  <rect width="678" height="466" fill="#09172a"/>
+  <path fill="#56382f" d="M0 0h56v466H0zM666 0h12v466h-12z"/>
+  <rect x="56" y="108" width="610" height="216" rx="16" fill="#172e49" stroke="#87ead4" stroke-width="2"/>
+  <path d="M56 79h610M56 66v26m610-26v26" fill="none" stroke="#87ead4" stroke-width="2"/>
+  <path d="M339 96v264H122" fill="none" stroke="#ffb889" stroke-width="2" stroke-dasharray="6,5"/>
+  <path d="M361 96v264h223" fill="none" stroke="#87ead4" stroke-width="2"/>
+  <circle cx="339" cy="216" r="6" fill="#ffb889"/><circle cx="361" cy="216" r="6" fill="#87ead4"/>
+  <g font-family="ui-monospace,monospace" font-size="21" fill="#f1f8ff" text-anchor="middle">
+    <text x="361" y="51">678 − 56 − 12 = 610 pt</text>
+    <text x="183" y="224">L = 56</text><text x="525" y="224">R = 12</text>
+    <text x="177" y="400" fill="#ffb889">W / 2 = 339</text>
+    <text x="477" y="400" fill="#87ead4">56 + 610 / 2 = 361</text>
+    <text x="342" y="444" font-size="18">Δx = +22 pt</text>
+  </g>
+</svg>

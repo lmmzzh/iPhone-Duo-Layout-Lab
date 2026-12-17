@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="951" height="669" viewBox="0 0 951 669" data-screen="book" role="img" aria-labelledby="title">
+  <title id="title">Inner display 951 × 669 pt. A simulated division, an occlusion and two clear action targets.</title>
+  <rect width="951" height="669" fill="#09172a"/>
+  <rect x="459.5" width="32" height="669" fill="#694333"/>
+  <path d="M475.5 0v669" stroke="#ffb889" stroke-dasharray="8 6" stroke-width="2"/>
+  <g fill="#17304e" stroke="#455f80" stroke-width="2">
+    <rect x="31" y="166" width="397" height="456" rx="24"/>
+    <rect x="523" y="166" width="397" height="456" rx="24"/>
+  </g>
+  <rect x="770" y="36" width="104" height="74" rx="35" fill="#de9661"/>
+  <g fill="none" stroke="#ffbd89" stroke-width="2"><path d="M294 79h180"/><path d="M717 79h100"/></g>
+  <g fill="#476282"><rect x="63" y="208" width="246" height="12" rx="6"/><rect x="63" y="240" width="189" height="12" rx="6"/>
+    <rect x="558" y="208" width="218" height="12" rx="6"/><rect x="558" y="240" width="265" height="12" rx="6"/>
+  </g>
+  <g fill="#80ebd3"><circle cx="353" cy="542" r="37"/><circle cx="847" cy="542" r="37"/></g>
+  <path stroke="#0a1a2f" stroke-width="4" d="M337 542h32m-16-16v32M831 542h32m-16-16v32"/>
+  <g fill="#eff6ff" font-family="ui-monospace,monospace" text-anchor="middle" font-size="28">
+    <text x="193" y="87">.division</text><text x="610" y="87">.occlusion</text>
+    <text x="230" y="406">Aster Vale</text><text x="721" y="406">Lyra Drift</text>
+  </g>
+</svg>

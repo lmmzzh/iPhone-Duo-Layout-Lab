@@ -1,0 +1,62 @@
+[
+  {
+    "path": "Demo/DuoLayoutLab/Resources/aster.png",
+    "purpose": "Aster Vale · ringed gas giant",
+    "origin": "ImageGen · fictional brief, no input images",
+    "sha256": "1c10daf0a70aa20be9c02c9f3659f938f58ea7f813e78128c1fdbe34f7ce4aa5"
+  },
+  {
+    "path": "Demo/DuoLayoutLab/Resources/ember.png",
+    "purpose": "Ember Arc · rocky moon",
+    "origin": "ImageGen · fictional brief, no input images",
+    "sha256": "d036d1525e6f270407ed3be4dc9fe03f09ede498077307f7094b25e641b94963"
+  },
+  {
+    "path": "Demo/DuoLayoutLab/Resources/lyra.png",
+    "purpose": "Lyra Drift · blue emission nebula",
+    "origin": "ImageGen · fictional brief, no input images",
+    "sha256": "9dd6d43023d0fad1a88496d58da752560a78947ef4d875bc11b46768e15e0e88"
+  },
+  {
+    "path": "docs/assets/concepts/a-native.png",
+    "purpose": "Concept A · time-first index",
+    "origin": "ImageGen · fictional brief, no input images",
+    "sha256": "0ea515e00eed48c9db7fc491aff89316b597a00e7c06b6f1c5e1974b985cd423"
+  },
+  {
+    "path": "docs/assets/concepts/b-atlas.png",
+    "purpose": "Concept B · selected deep-sky composition",
+    "origin": "ImageGen · fictional brief, no input images",
+    "sha256": "5abfff66479b33ff183783403385f715b5c91ad20fcac540343d47a55778ea5e"
+  },
+  {
+    "path": "docs/assets/concepts/c-journal.png",
+    "purpose": "Concept C · illustrated field journal",
+    "origin": "ImageGen · fictional brief, no input images",
+    "sha256": "06154bfcd89396d250dc3693d090e5777eab272665cfa4fec1a294a47df06776"
+  },
+  {
+    "path": "docs/assets/diagrams/anchor.svg",
+    "purpose": "Teaching diagram · reading progress",
+    "origin": "Original SVG",
+    "sha256": "6114336c13b1f0a3e28e0b7fca585f5f374db968850612948342b13b65921776"
+  },
+  {
+    "path": "docs/assets/diagrams/insets.svg",
+    "purpose": "Teaching diagram · two midpoints",
+    "origin": "Original SVG",
+    "sha256": "535fb4f6817a9a7278e118b115d679407a8bc3d336f0440d835476c563e6e7dc"
+  },
+  {
+    "path": "docs/assets/diagrams/regions.svg",
+    "purpose": "Teaching diagram · division and occlusion",
+    "origin": "Original SVG",
+    "sha256": "ae9034469cb8bfc2b8e342dcf293e2b30de6879a6e085425d635431e5399b107"
+  },
+  {
+    "path": "docs/assets/icons/orbit.svg",
+    "purpose": "Original site mark",
+    "origin": "Original SVG",
+    "sha256": "71b7556af815bd7751d244d2cb329e59759f3c59d5eabf0120fc1bf0f50b751f"
+  }
+]

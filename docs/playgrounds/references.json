@@ -1,0 +1,94 @@
+[
+  {
+    "name": "Prepare your app for iPhone Duo",
+    "url": "https://developer.apple.com/videos/play/tech-talks/111461/"
+  },
+  {
+    "name": "Raise the bar with iPhone Duo",
+    "url": "https://developer.apple.com/videos/play/tech-talks/111462/"
+  },
+  {
+    "name": "Strike a pose with adaptive layouts on iPhone Duo",
+    "url": "https://developer.apple.com/videos/play/tech-talks/111463/"
+  },
+  {
+    "name": "Designing for iPhone Duo",
+    "url": "https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo"
+  },
+  {
+    "name": "Preparing your app for iPhone Duo",
+    "url": "https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo"
+  },
+  {
+    "name": "UIView.safeAreaLayoutGuide",
+    "url": "https://developer.apple.com/documentation/uikit/uiview/safearealayoutguide"
+  },
+  {
+    "name": "ViewThatFits",
+    "url": "https://developer.apple.com/documentation/swiftui/viewthatfits"
+  },
+  {
+    "name": "UIKeyboardLayoutGuide",
+    "url": "https://developer.apple.com/documentation/uikit/uikeyboardlayoutguide"
+  },
+  {
+    "name": "ScrollPosition",
+    "url": "https://developer.apple.com/documentation/swiftui/scrollposition"
+  },
+  {
+    "name": "Scaling fonts automatically",
+    "url": "https://developer.apple.com/documentation/uikit/scaling-fonts-automatically"
+  },
+  {
+    "name": "UIHostingController",
+    "url": "https://developer.apple.com/documentation/swiftui/uihostingcontroller"
+  },
+  {
+    "name": "NavigationSplitView",
+    "url": "https://developer.apple.com/documentation/swiftui/navigationsplitview"
+  },
+  {
+    "name": "UIContentSizeCategory",
+    "url": "https://developer.apple.com/documentation/uikit/uicontentsizecategory"
+  },
+  {
+    "name": "UITabBarController",
+    "url": "https://developer.apple.com/documentation/uikit/uitabbarcontroller"
+  },
+  {
+    "name": "ScrollViewReader",
+    "url": "https://developer.apple.com/documentation/swiftui/scrollviewreader"
+  },
+  {
+    "name": "UIViewRepresentable",
+    "url": "https://developer.apple.com/documentation/swiftui/uiviewrepresentable"
+  },
+  {
+    "name": "UISplitViewController",
+    "url": "https://developer.apple.com/documentation/uikit/uisplitviewcontroller"
+  },
+  {
+    "name": "TabView",
+    "url": "https://developer.apple.com/documentation/swiftui/tabview"
+  },
+  {
+    "name": "UIArrangementViewController",
+    "url": "https://developer.apple.com/documentation/uikit/uiarrangementviewcontroller"
+  },
+  {
+    "name": "ArrangementView",
+    "url": "https://developer.apple.com/documentation/swiftui/arrangementview"
+  },
+  {
+    "name": "UIView.ReservedRegion",
+    "url": "https://developer.apple.com/documentation/uikit/uiview/reservedregion"
+  },
+  {
+    "name": "ReservedRegion",
+    "url": "https://developer.apple.com/documentation/swiftui/reservedregion"
+  },
+  {
+    "name": "Screenshot specifications · iPhone Duo",
+    "url": "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/"
+  }
+]

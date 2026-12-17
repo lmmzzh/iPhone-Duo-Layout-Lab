@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="951" height="669" viewBox="0 0 951 669" data-screen="landscape" role="img" aria-labelledby="title">
+  <title id="title">Two list excerpts in a 951 × 669 pt inner display. The anchor remains 32 percent into row 12 at different type sizes.</title>
+  <rect width="951" height="669" fill="#09172a"/>
+  <g fill="#1c334e">
+    <rect x="36" y="130" width="386" height="108" rx="14"/>
+    <rect x="36" y="395" width="386" height="125" rx="14"/>
+    <rect x="36" y="536" width="386" height="97" rx="14"/>
+    <rect x="529" y="130" width="386" height="76" rx="14"/>
+    <rect x="529" y="463" width="386" height="170" rx="14"/>
+  </g>
+  <g fill="#17434f" stroke="#80ebd3" stroke-width="2">
+    <rect x="36" y="254" width="386" height="125" rx="14"/>
+    <rect x="529" y="222" width="386" height="225" rx="14"/>
+  </g>
+  <path d="M10 294h931" stroke="#ffbf8a" stroke-width="3" stroke-dasharray="8 6"/>
+  <path d="M445 336h58l-13-13m13 13-13 13" stroke="#80ebd3" stroke-width="4" fill="none"/>
+  <g font-family="ui-monospace,monospace" text-anchor="middle" fill="#effbff" font-size="28">
+    <text x="229" y="78">40 / 125 pt</text><text x="722" y="78">72 / 225 pt</text>
+    <text x="229" y="349">r12 · 32%</text><text x="722" y="379" font-size="42">r12 · 32%</text>
+  </g>
+</svg>

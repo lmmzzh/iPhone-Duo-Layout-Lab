@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "name": "缩窄后仍偏向一侧",
+    "lab": 1,
+    "chapter": 2,
+    "play": "safe",
+    "trigger": "左右留白设为 56 和 12，再互换。",
+    "why": "宽度使用了安全区，位置仍取窗口中心。",
+    "bad": "x = (W − width) / 2",
+    "good": "x = L + (safeWidth − width) / 2",
+    "verify": "对称时重合，不对称时两侧贴齐安全边界。"
+  },
+  {
+    "id": 2,
+    "name": "横屏后最后一排按钮消失",
+    "lab": 6,
+    "chapter": 7,
+    "play": "adaptive",
+    "trigger": "缩短窗口，放大文字，滚到最下面。",
+    "why": "固定高度容器裁掉超出的内容。",
+    "bad": "clip(stack, height: H)",
+    "good": "scroll(shrink(art) + text + action)",
+    "verify": "在短窗口能滚到底并点击继续。"
+  },
+  {
+    "id": 3,
+    "name": "折叠后找不到正在读的记录",
+    "lab": 7,
+    "chapter": 9,
+    "play": "scroll",
+    "trigger": "记录第 12 夜的进度，把每行高度调大。",
+    "why": "旧像素位置对应了别的条目，重建还可能直接回到顶部。",
+    "bad": "offset = oldPixels",
+    "good": "offset = newY(id) + progress × height(id)",
+    "verify": "切回原尺寸，检查记录 ID 与行内进度。"
+  },
+  {
+    "id": 4,
+    "name": "键盘挡住确认入口",
+    "lab": 9,
+    "chapter": 10,
+    "play": "keyboard",
+    "trigger": "输入 Cedar，再升高键盘区域。",
+    "why": "操作被固定在被遮挡的底部，列表没有独立滚动。",
+    "bad": "buttonY = H − margin",
+    "good": "visibleEnd = min(safeEnd, keyboardTop)",
+    "verify": "键盘升降时，两种操作都可见，输入不丢失。"
+  },
+  {
+    "id": 5,
+    "name": "导航栏重复占位",
+    "lab": 5,
+    "chapter": 6,
+    "play": "custom",
+    "trigger": "保持宽度不变，切换自绘栏位置并隐藏。",
+    "why": "父容器已预留栏宽，页面又加了一次边距。",
+    "bad": "page = available − 2 × bar",
+    "good": "page = available − bar",
+    "verify": "隐藏时正文恢复完整宽度，显示时只减一次。"
+  },
+  {
+    "id": 6,
+    "name": "背景变成一条窄带",
+    "lab": 6,
+    "chapter": 7,
+    "play": "background",
+    "trigger": "从窄屏切到宽屏，保持正文限宽。",
+    "why": "背景和正文共享了同一个限宽容器。",
+    "bad": "background.width = text.width",
+    "good": "background.fill(canvas) + fit(subject)",
+    "verify": "检查四角铺底、主体比例和文字可读性。"
+  },
+  {
+    "id": 7,
+    "name": "放大字体后卡片重叠",
+    "lab": 8,
+    "chapter": 8,
+    "play": "type",
+    "trigger": "打开长文案并放大字体。",
+    "why": "固定行高与新的多行文本高度冲突。",
+    "bad": "height = 48",
+    "good": "height = measuredText + padding",
+    "verify": "最长翻译下文字和开关不遮挡，下一行位置随之下移。"
+  },
+  {
+    "id": 8,
+    "name": "按钮可见却点不到",
+    "lab": 5,
+    "chapter": 6,
+    "play": "touch",
+    "trigger": "移动按钮，分别点击它的中心、边缘和旧位置。",
+    "why": "绘制坐标变了，透明层仍把事件交到旧范围。",
+    "bad": "hitFrame = previousFrame",
+    "good": "hitFrame = currentControlBounds",
+    "verify": "检查中心、边缘和旁边空白。旧位置不再触发。"
+  },
+  {
+    "id": 9,
+    "name": "窗口变化后输入与选择消失",
+    "lab": 10,
+    "chapter": 11,
+    "play": "state",
+    "trigger": "输入地点，选中目标，执行一次形态变化。",
+    "why": "把输入保存在随布局销毁的子视图。",
+    "bad": "child = new State()",
+    "good": "child.bind(session.query, session.target)",
+    "verify": "反复折回，逐项核对查询、目标、焦点与路径。"
+  },
+  {
+    "id": 10,
+    "name": "摄像头或折痕遮挡操作",
+    "lab": 2,
+    "chapter": 3,
+    "play": "region",
+    "trigger": "在摄像头、折痕和两者同时出现之间切换。",
+    "why": "只检查图标中心，遗漏了整个按钮的尺寸。",
+    "bad": "place(defaultPoint)",
+    "good": "choose(rect ⊆ canvas && rect ∩ protected = ∅)",
+    "verify": "每种输入都检查完整热区，放不下时确认图外入口。"
+  }
+]
